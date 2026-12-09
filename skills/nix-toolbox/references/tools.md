@@ -6,6 +6,11 @@ Keep the project's formatter and versions when they are already defined.
 
 ## Find a missing tool or library
 
+Version selection follows one rule. With no specific version required, use the
+newest version the toolbox pin provides. When the task needs an exact version,
+fetch it through the [historical version recipe](#find-a-historical-version).
+Respect a version the project already pins.
+
 1. Check the existing project environment and lock. Search an exact input with
    `nix search --json INPUT_REF QUERY`; inspect a named candidate instead of
    evaluating the entire package set when possible.

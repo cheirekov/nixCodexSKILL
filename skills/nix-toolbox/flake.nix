@@ -40,6 +40,7 @@
             nurl
             direnv
             pre-commit
+            vulnix
             ;
           nom = pkgs.nix-output-monitor;
           nix-locate = pkgs.nix-index;

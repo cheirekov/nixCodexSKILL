@@ -1,6 +1,6 @@
 ---
 name: nix-toolbox
-description: Use Nix tools to make development tasks reproducible and verifiable on Linux. Use for Nix projects, missing commands or libraries, inconsistent development environments, package/build failures, closure size, and dev-shell or CI parity when Nix can simplify the task. Preserve existing project tooling and pins.
+description: Use Nix tools to make development tasks reproducible and verifiable on Linux. Use for Nix projects, missing commands or libraries, inconsistent development environments, package/build failures, closure size, dev-shell or CI parity, and keeping a project's Nix base supported and current with security fixes. Preserve existing project tooling and pinning while refreshing locks deliberately.
 ---
 
 # Nix toolbox
@@ -39,6 +39,7 @@ Choose one route:
 | Unexpected rebuild/large closure | `nix-diff`, `nix why-depends`, `nix path-info` | Changed derivation input or concrete dependency path |
 | Source/hash or new package | `nurl` for a fetcher; `nix-init` for a package, in scratch | Immutable source, hash, target-pin evaluation/build |
 | Many independent checks | Existing CI; consider `nix-fast-build` after measuring | Explicit system/outputs, bounded parallelism, timings |
+| Stale/EOL base or security freshness | [Maintenance and security freshness](references/maintenance.md) | Pinned base, support window, lock age, vulnerability scan |
 
 Read [tool recipes](references/tools.md) only for the selected route. Read
 [execution contracts](references/execution.md) for builds, CI, remote stores,
@@ -52,6 +53,12 @@ Prefer the project's pinned environment and configuration, including overlays
 and `allowUnfree`. A direct `nixpkgs#tool` invocation does not inherit them.
 Review shell hooks: entering a devShell can execute commands and create files.
 Keep the test's working directory and Python/module import context explicit.
+
+Choose the tool version deliberately. When no specific version is required, use
+the newest version the toolbox pin provides. When the task or project requires a
+particular version, fetch that exact version from Nix through the
+[historical version recipe](references/tools.md#find-a-historical-version),
+isolated from the host. Respect a version the project already pins.
 
 For a missing helper, this skill includes a separately locked toolbox flake:
 
@@ -96,3 +103,33 @@ provides agents and current authorization permits it. Give each agent a bounded
 question, input paths/pin, allowed actions, and expected evidence. Use one shared
 writer for changes; verify returned claims yourself. The skill cannot grant
 agent tools, override permissions, or select a provider on its own.
+
+## 4. Keep the base pinned, supported, and current
+
+Pinning and security freshness work together. `flake.lock` fixes exact revisions
+for reproducibility. A supported base plus regular lock updates deliver security
+fixes. Manage three properties.
+
+- **Pinned.** Every input stays locked in `flake.lock`. Updates are deliberate,
+  reviewed commits with a diff and checks.
+- **Supported.** The nixpkgs base sits within its support window. NixOS stable
+  releases receive about seven months of fixes. An LTS downstream such as Cyberus
+  Linux extends a stable base for years with security backports. Detect an
+  end-of-life base (for example 24.05) when starting work and report it.
+- **Current.** Advance the lock within the pinned branch to absorb backports.
+  `nix flake lock --update-input nixpkgs` moves to the branch head without
+  changing the branch.
+
+At the start of work on a Nix project, report the pinned base, its support status,
+and the lock age. Separate a refresh within the branch (low risk, reviewed lock
+bump plus checks) from a base migration (EOL to supported, an explicit task with a
+test plan). Prefer a supported or LTS base. Scan the closure for known
+vulnerabilities with vulnix when security is the goal.
+
+This applies to the project's base nixpkgs pin. Providing a required legacy tool
+version such as Node 16 or PHP 5.6 from an isolated historical pin is a separate,
+encouraged capability. See the
+[historical version recipe](references/tools.md#find-a-historical-version).
+
+Read [maintenance and security freshness](references/maintenance.md) for the
+workflow, commands, and cadence.
