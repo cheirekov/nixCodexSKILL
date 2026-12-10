@@ -12,6 +12,10 @@ execution path, and any required review gates. A new tool or skill, or a retry
 after a resolved prerequisite, does not require the same approval again.
 For AWS target checks or Vault access, follow `aws-work` or `vault-access`
 when available and resume the project's workflow after access is available.
+When a project uses a Vault-backed AWS role, run the launcher from
+`vault-access` inside the pinned dev shell. Codex supplies the command and
+target profile. The operator handles approval through the normal Vault and
+deployment review steps.
 
 For a workflow with a plan, preview, or change set, produce it with the
 project's tooling and apply the reviewed artifact when the workflow calls for
