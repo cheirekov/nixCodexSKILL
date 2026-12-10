@@ -20,6 +20,13 @@ symlinked source directory. Run the metadata inspector when it will save manual 
 python3 "$TOOLBOX/scripts/inspect_project.py" "$PROJECT"
 ```
 
+If `python3` is missing, run the inspector with Python from the toolbox pin:
+
+```bash
+nix shell --no-write-lock-file "path:$TOOLBOX#python3" -c python3 \
+  "$TOOLBOX/scripts/inspect_project.py" "$PROJECT"
+```
+
 It reports JSON: host architecture guess, Nix version, project markers, locked
 input revisions, and tracked Git status. It does not evaluate project code or
 print Nix configuration, environment variables, state, or secret files.
@@ -53,6 +60,11 @@ Prefer the project's pinned environment and configuration, including overlays
 and `allowUnfree`. A direct `nixpkgs#tool` invocation does not inherit them.
 Review shell hooks: entering a devShell can execute commands and create files.
 Keep the test's working directory and Python/module import context explicit.
+
+When another skill owns the deployment or authentication, use Nix to supply
+the required runtime and carry forward the agreed target, change, workflow,
+and existing approval. Follow the [execution contract](references/execution.md)
+for plan review, recoverable failures, and changes of execution path.
 
 Choose the tool version deliberately. When no specific version is required, use
 the newest version the toolbox pin provides. When the task or project requires a

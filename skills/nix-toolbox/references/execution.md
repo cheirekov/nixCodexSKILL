@@ -7,6 +7,22 @@ inside it. Before running a command, identify its source, working directory,
 output, and side effects. File inspection, Nix evaluation, builds, environment
 hooks, publication, activation, disk changes, and reboot have different effects.
 
+When handing off to another skill, carry the target, approved changes,
+execution path, and any required review gates. A new tool or skill, or a retry
+after a resolved prerequisite, does not require the same approval again.
+For AWS target checks or Vault access, follow `aws-work` or `vault-access`
+when available and resume the project's workflow after access is available.
+
+For a workflow with a plan, preview, or change set, produce it with the
+project's tooling and apply the reviewed artifact when the workflow calls for
+one. Honor any review of the final plan that the user or project requires.
+If the plan or apply is blocked, resolve tooling or access problems and keep
+working within the approved path. If changing paths would change the scope,
+side effects, or managed state, use a fallback only if the existing approval
+already covers it. Otherwise report the blocker and ask about that difference
+before taking the fallback. A direct API change can leave managed state out
+of sync even when it achieves the requested live result.
+
 When the user requires an unchanged checkout, use an export/scratch directory
 for tools that write files. `git archive HEAD` omits uncommitted and untracked
 work: use it only if that is the desired input. Do not indiscriminately copy
